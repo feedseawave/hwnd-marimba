@@ -1,0 +1,26 @@
+# Build outputs
+bin/
+obj/
+
+# User recordings & local outputs
+recordings/
+*.wav
+*.mp4
+*.png
+
+# IDE & editor files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.cache
+*.log
+*.tmp
+
+# Secrets & local environment
+.env
+.env.*
+*.key
+*.pem
+*.p12
