@@ -799,7 +799,7 @@ public sealed class AcousticWorld
         bool recentSupernova = _ripples.Any(r => r.IsSupernova && r.Life > 0.55f);
         var bloomColor = Color.FromArgb(238, 226, 255);
         AddRipple(ball.X, gap.OverlapTop - 10f * dpiScale, 146f * dpiScale, bloomColor,
-            recentSupernova ? string.Empty : "和弦共鸣", isSupernova: true);
+            recentSupernova ? string.Empty : Loc.T("和弦共鸣", "Chord Bloom"), isSupernova: true);
         SpawnDustMotes(ball.X, gap.OverlapTop - 6f * dpiScale, 12, bloomColor, dpiScale, 1.55f);
 
         for (int k = -2; k <= 2; k++)

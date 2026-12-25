@@ -2,9 +2,13 @@
 
 <img src="docs/assets/icon.png" alt="HWND-Marimba Icon" width="88" height="88" />
 
-# HWND-Marimba · 桌面窗口交响仪
+# HWND-Marimba
 
-**把你的 Windows 11 桌面窗口，变成可实时拖拽弯音的毛玻璃共鸣琴砖与光弦棱镜。**
+**Turn your Windows 11 desktop windows into pitch-bending frosted-glass marimba bars and optical laser mirrors.**
+
+**English** &nbsp;·&nbsp; [简体中文](README.zh-CN.md)
+
+<br />
 
 ![Windows 11](https://img.shields.io/badge/Platform-Windows%2011-0A84FF?style=flat-square&logo=windows11&logoColor=white)
 ![.NET 10](https://img.shields.io/badge/.NET-10.0%20Native-512BD4?style=flat-square&logo=dotnet&logoColor=white)
@@ -19,20 +23,20 @@
 
 ---
 
-一个纯原生 **C# / .NET 10 + Win32** 桌面声光物理乐器——零浏览器外壳、零外部音频采样包、全实时物理合成。它会轻盈地浮现在你的真实 Windows 11 桌面上，将任意非最大化的软件窗口（资源管理器、终端、浏览器、VS Code 等）以及自带的无边框 **DWM Acrylic 毛玻璃音砖**，变成可实时拖拽弯音的共鸣琴键与光学棱镜。
+A pure native **C# / .NET 10 + Win32** desktop audiovisual physics instrument — zero Electron/browser shell, zero external audio samples, 100% real-time procedural synthesis. It floats weightlessly above your live Windows 11 desktop, transforming any floating application window (Explorer, Terminal, Browser, VS Code, etc.) as well as built-in borderless **DWM Acrylic glass resonator tiles** into live pitch-bending acoustic keys and optical mirrors.
 
-## 画面一览
+## Gallery
 
-| 毛玻璃音砖瀑布 & 悬停底栏 | 拖边实时弯音 & 渐隐游标尺 |
+| Frosted Acrylic Tiles & Hover Dock | Drag-Edge Pitch Bend & Vernier Ruler |
 | :---: | :---: |
-| ![毛玻璃音砖瀑布](docs/assets/waterfall.jpg) | ![拖边实时弯音](docs/assets/pitch-bend.jpg) |
-| **灵动岛控制中心 & 双窗极光共鸣** | **光弦棱镜反射 & 色散星芒** |
-| ![灵动控台与双窗共鸣](docs/assets/control-center.jpg) | ![光弦折射棱镜](docs/assets/laser-prism.jpg) |
+| ![Frosted Acrylic Tiles](docs/assets/waterfall.jpg) | ![Drag-Edge Pitch Bend](docs/assets/pitch-bend.jpg) |
+| **Dynamic Island Control Center & Resonance Chamber** | **Optical Light Strings & Chromatic Dispersion** |
+| ![Control Center & Resonance](docs/assets/control-center.jpg) | ![Optical Light Strings](docs/assets/laser-prism.jpg) |
 
-## 快速开始
+## Quick Start
 
-- **环境要求**：Windows 11 + [.NET 10 SDK](https://dotnet.microsoft.com/download)（首次运行自动编译 Release 可执行文件）
-- **启动方式**：克隆仓库后直接双击 [`run.cmd`](run.cmd)，或在终端执行：
+- **Requirements**: Windows 11 + [.NET 10 SDK](https://dotnet.microsoft.com/download) (auto-builds the Release binary on first launch)
+- **Run**: Double-click [`run.cmd`](run.cmd), or run from PowerShell:
 
 ```powershell
 git clone https://github.com/feedseawave/hwnd-marimba.git
@@ -40,53 +44,54 @@ cd hwnd-marimba
 .\run.cmd
 ```
 
-## 核心玩法
+## Features
 
-1. **顶部灵动岛与控制中心**
-   - 默认收起为极简黑曜石毛玻璃胶囊：动态 4 柱波形（悬停点击暂停/恢复）、阶梯召唤图标、**`音珠` / `光弦`** 滑动分段切换、当前调式、`···` 展开控制中心与 `×` 退出。
-   - 点击 **`···`** 弹簧展开为控制中心，支持 4 套舞台编排（**瀑布 / 风铃 / 共鸣腔 / 棱镜**）、控制中心风格粗滑块（**音量 / 空间混响 / 音珠流速或光束角度**）、根音与 7 种调式、**顶边琴键 / 单音琴砖**、底板低音与一键录制 WAV。
-2. **拖拽窗口边弯音 & 顶边琴键**
-   - 窗口的**真实像素宽度**决定基准音高（越窄越高，越宽越低）。默认开启 **顶边琴键**，每扇窗口顶边按宽度切分为 2–8 个从左到右递增的调内音键，落点不同即可奏出完整旋律。
-   - 拖拽窗口左右边缘时，音高实时连续滑动，顶部展开极简游标尺与侧边音高浮标；松手后自动吸附到当前调式音阶。
-3. **无边框 Acrylic 毛玻璃音砖**
-   - 点击灵动岛阶梯图标即可召唤原生 Windows 11 实时毛玻璃音砖（静置时仅保留居中音名与微弱高光边缘，鼠标悬停才淡入底部控制胶囊与右上角关闭钮）。
-   - 支持直接点击窗体试音、拖拽任意位置移动、拖拽四边或四角实时缩放弯音、锁定音高、静音（作为无声弹性挡板/反射镜）以及切换 **6 种内置音乐厅声学音色**：
+1. **Dynamic Island & Control Center**
+   - Rests as a compact obsidian frosted capsule at the top of your screen: live 4-bar waveform meter (hover & click to pause/resume), tile summon button, sliding **`Pearl` / `Prism`** mode toggle, active scale pill, `···` expand button, and `×` exit.
+   - Click **`···`** to spring-morph into a full Control Center glass sheet with 4 stage presets (**Waterfall / Wind Chime / Chamber / Prism**), iOS-style pill sliders (**Volume / Reverb / Flow Rate or Beam Angle**), root & 7 musical scales, **Fretted Top / Single Note** mode, bass floor toggle, and one-click WAV recording.
+   - **Bilingual UI (English / 简体中文)**: Automatically follows your Windows display language, and can be switched anytime from the system tray menu (`Language / 语言`) or via `--lang en` / `--lang zh`.
+2. **Drag-to-Bend Pitch & Fretted Window Keys**
+   - Every floating window's **real pixel width** determines its base pitch (narrower = higher, wider = lower). With **Fretted Top Edge** enabled by default, each window top edge divides into 2–8 ascending scale keys from left to right so different impact spots play full melodies.
+   - Dragging a window's left or right edge bends its pitch continuously like a slide trombone, revealing a fading vernier scale ruler and live caliper readout; releasing smoothly snaps to the active musical scale.
+3. **Borderless Windows 11 Acrylic Glass Tiles**
+   - Summon standalone, native Windows 11 real-time **DWM Acrylic** glass sound plates. At rest they show only a serene note readout, matched frequency/timbre, and top specular highlight; hovering gently fades in the close button and floating bottom control pill.
+   - Click anywhere on a tile to pluck it manually, drag to reposition, drag any edge/corner to resize & pitch-bend, lock pitch, mute (acting as a silent elastic bumper/mirror), or cycle through **6 built-in concert acoustic timbres**:
 
-| 音色 | 声学特征 |
+| Timbre | Acoustic Character |
 | :--- | :--- |
-| **温润木琴** | 柔软毛毡槌敲击木琴基频与温和泛音 |
-| **毛毡钢琴** | 柔和槌击与轻微非谐波温润共鸣 |
-| **颤音琴** | 金属琴片搭配 5.0 Hz 马达柔颤音 |
-| **玻璃琴** | 空灵泛音与长尾延音共鸣 |
-| **丝绒低音** | 沉稳饱满的次低八度共鸣底声 |
-| **钢片琴** | 清澈通透的高八度晶莹铃音 |
+| **Warm Marimba** (`温润木琴`) | Soft yarn-mallet wooden bar fundamental with warm overtones |
+| **Felt Piano** (`毛毡钢琴`) | Intimate muted felt hammer thump with gentle inharmonic warmth |
+| **Vibraphone** (`颤音琴`) | Metallic bar resonance with classic 5.0 Hz motor tremolo |
+| **Glass Harp** (`玻璃琴`) | Ethereal crystalline partials with luminous sustain |
+| **Velvet Bass** (`丝绒低音`) | Deep, strictly monotonic sub-octave acoustic foundation |
+| **Celesta** (`钢片琴`) | Sparkling upper-octave bell-like shimmer |
 
-4. **桌面玻璃环发射点**：半透明圆环即发射点（最多添加到 **4 个**）——左键拖拽移动、鼠标滚轮调角、左键单击立即发射、右键打开菜单。
-5. **双窗共鸣腔**：将任意两扇窗口推近（间距约 15–160 px），中间会泛起柔和的极光驻波；音珠落入后往返蓄能升调，蓄满绽放 `add9 / maj9 / min9` 和弦共鸣琶音。
-6. **光弦折射模式**：切换至 **`光弦`** 后，带细微暖冷色散的柔光束会在各扇窗口边缘间最多镜面反射 10 次，光子沿光路依次触发音符（支持开启摆扫或锁定角度循环乐句）。
-7. **立体声 WAV 录制**：展开控制中心点击 **`录制`**，即可将 44.1 kHz 16-bit 立体声实时演出保存至 `recordings\` 目录。
+4. **Translucent Glass-Ring Emitters**: Drag anywhere on the desktop (add up to **4** emitters), scroll the mouse wheel to aim launch/beam angle, left-click to fire a burst, right-click for menu.
+5. **Dual-Window Resonance Chamber**: Push any two windows close together (~15–160 px gap) to awaken translucent aurora standing waves between them; trapped pearls accelerate and rise in pitch until erupting into lush `add9 / maj9 / min9` chord arpeggios.
+6. **Optical Light Strings (`Prism` Mode)**: Switch to **`Prism`** to cast subtle warm/cool chromatic-dispersion light beams that mirror-reflect up to 10 times across window edges with 4-point starburst glints as photonic pulses play looping arpeggios.
+7. **44.1 kHz Stereo WAV Recording**: Click **`Record`** in the expanded Control Center to stream lossless 44.1 kHz 16-bit stereo audio directly to `recordings\`.
 
-## 全局快捷键
+## Global Hotkeys
 
-| 快捷键 | 功能 |
+| Shortcut | Action |
 | :--- | :--- |
-| `F6` | 静音 / 取消静音（平滑淡入淡出） |
-| `F7` | 所有发射点立即发射一波 |
-| `F8` | 暂停 / 恢复演奏 |
-| `F9` 或 `Ctrl+Shift+Q` | 立即退出并自动关闭召唤的玻璃音砖 |
+| `F6` | Mute / Unmute (smooth click-free ramp) |
+| `F7` | Fire a burst from all emitters |
+| `F8` | Pause / Resume |
+| `F9` or `Ctrl+Shift+Q` | Exit immediately and close summoned glass tiles |
 
-展开控制中心点击 **`托盘`** 可最小化至系统托盘（双击托盘图标恢复，右键打开菜单或切换显示器）。偏好设置自动保存在 `%LocalAppData%\HwndMarimba\settings.json`。
+Click **`Tray`** in the Control Center to minimize to the system tray (double-click to restore, right-click for menu, language switching, & multi-monitor switching). Settings persist automatically to `%LocalAppData%\HwndMarimba\settings.json`.
 
-## 命令行诊断与离线预览
+## CLI Diagnostics & Offline Preview
 
 ```powershell
-# 离线自检（不弹窗、不发声，验证音阶/DPI布局/6音色合成/弯音比例/WAV录制/遮挡剔除等 21 项指标）
+# Run 21-point headless self-test (no GUI window, no audio output)
 .\run.cmd --selftest
 
-# 离线渲染 1280×800 预览图（可选 --laser --expanded）
+# Render an offline 1280x800 showcase PNG (optional: --laser --expanded)
 .\run.cmd --render-preview preview.png
 ```
 
-## 开源协议
+## License
 
-本项目基于 [MIT License](LICENSE) 开源。
+Released under the [MIT License](LICENSE).

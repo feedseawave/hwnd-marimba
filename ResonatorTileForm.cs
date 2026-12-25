@@ -25,6 +25,7 @@ public sealed class ResonatorTileForm : Form
     private double _lastPlayedFreqHz;
     private float _lastPlayedHighlight;
     private float _hoverAlpha; // 0..1 smooth fade for minimal hover-only controls
+    private int _langVersion;
     private bool _dirty = true;
 
     private RectangleF _btnClose;
@@ -62,7 +63,7 @@ public sealed class ResonatorTileForm : Form
         TopMost = false;
         AutoScaleMode = AutoScaleMode.None;
         BackColor = Color.Black;
-        Text = $"音砖 {tileNumber}";
+        Text = Loc.TileTitle(tileNumber);
 
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
         RebuildFonts(1f);
@@ -112,7 +113,16 @@ public sealed class ResonatorTileForm : Form
         float nextHover = _hoverAlpha + (targetHover - _hoverAlpha) * 0.22f;
         if (MathF.Abs(nextHover - targetHover) < 0.01f) nextHover = targetHover;
 
+        bool langChanged = _langVersion != Loc.Version;
+        if (langChanged)
+        {
+            _langVersion = Loc.Version;
+            Text = Loc.TileTitle(TileNumber);
+            RebuildFonts(_dpiScale);
+        }
+
         bool changed = _dirty
+                    || langChanged
                     || pitch.NoteName != _pitch.NoteName
                     || pitch.CentsOffset != _pitch.CentsOffset
                     || Math.Abs(pitch.FrequencyHz - _pitch.FrequencyHz) > 0.2
@@ -157,6 +167,7 @@ public sealed class ResonatorTileForm : Form
 
     private void RebuildFonts(float s)
     {
+        _langVersion = Loc.Version;
         _fontNote?.Dispose();
         _fontFreq?.Dispose();
         _fontChip?.Dispose();
@@ -178,7 +189,7 @@ public sealed class ResonatorTileForm : Form
         float pillH = 26f * s;
         float y = ch - pillH - 10f * s;
         float iconW = 28f * s;
-        float timbreW = Math.Clamp(cw - iconW * 2f - 44f * s, 56f * s, 96f * s);
+        float timbreW = Math.Clamp(cw - iconW * 2f - 44f * s, 60f * s, 102f * s);
         float gap = 4f * s;
         float totalW = timbreW + iconW * 2f + gap * 2f;
         float sx = (cw - totalW) * 0.5f;
@@ -293,9 +304,9 @@ public sealed class ResonatorTileForm : Form
             string sub = _isResizing
                 ? $"{_pitch.FrequencyHz:F1} Hz  ·  {(_pitch.CentsOffset >= 0 ? "+" : "")}{_pitch.CentsOffset}¢"
                 : IsTileMuted
-                    ? $"{prof.ShortLabel} · 已静音"
+                    ? $"{prof.ShortLabel} · {Loc.T("已静音", "Muted")}"
                     : LockedMidi.HasValue
-                        ? $"{prof.ShortLabel} · 已锁定"
+                        ? $"{prof.ShortLabel} · {Loc.T("已锁定", "Locked")}"
                         : $"{displayFreq:F0} Hz · {prof.ShortLabel}";
 
             using var subBrush = new SolidBrush(Color.FromArgb(IsTileMuted ? 95 : 148, 232, 234, 240));

@@ -33,6 +33,7 @@ public sealed class AppSettings
     public bool FrettedWindows { get; set; } = true;
     public bool MinimalHud { get; set; } = false;
     public int MonitorIndex { get; set; } = 0;
+    public AppLanguage Language { get; set; } = AppLanguage.Auto;
 
     public static string GetDefaultPath()
     {
@@ -54,6 +55,7 @@ public sealed class AppSettings
         if (!Enum.IsDefined(Mode)) Mode = PlayMode.GravityMarbles;
         if (!Enum.IsDefined(Scale)) Scale = ScaleKind.MajorPentatonic;
         if (!Enum.IsDefined(LastPreset)) LastPreset = ArrangementPreset.MajorWaterfall;
+        if (!Enum.IsDefined(Language)) Language = AppLanguage.Auto;
     }
 
     public static AppSettings Load(string? path = null)

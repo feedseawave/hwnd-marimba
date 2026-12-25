@@ -208,7 +208,7 @@ public sealed class WindowScanner : IDisposable
             if (!_states.TryGetValue(hwnd, out TrackedWindow? tracked))
             {
                 var (profile, friendly) = tile != null
-                    ? (AcousticPitch.GetTimbreProfile(tile.Timbre), $"音砖#{tile.TileNumber}")
+                    ? (AcousticPitch.GetTimbreProfile(tile.Timbre), Loc.TileShort(tile.TileNumber))
                     : AcousticPitch.ClassifyProcess(procName);
 
                 tracked = new TrackedWindow
@@ -242,7 +242,13 @@ public sealed class WindowScanner : IDisposable
                 tracked.LockedMidi = tile.LockedMidi;
                 tracked.IsInstrumentTile = true;
                 tracked.TileNumber = tile.TileNumber;
-                tracked.DisplayName = $"音砖#{tile.TileNumber}";
+                tracked.DisplayName = Loc.TileShort(tile.TileNumber);
+            }
+            else
+            {
+                var (profile, friendly) = AcousticPitch.ClassifyProcess(procName);
+                tracked.MaterialShortLabel = profile.ShortLabel;
+                tracked.DisplayName = friendly;
             }
 
             UpdateTrackedKinematics(tracked, rect, screenBounds.Width, dt, zOrder++, Scale, RootPitchClass);

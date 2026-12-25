@@ -12,6 +12,16 @@ internal static class Program
     {
         if (args.Length > 0)
         {
+            for (int i = 0; i < args.Length - 1; i++)
+            {
+                if (string.Equals(args[i].Trim(), "--lang", StringComparison.OrdinalIgnoreCase))
+                {
+                    string v = args[i + 1].Trim().ToLowerInvariant();
+                    if (v is "en" or "en-us") Loc.SetLanguage(AppLanguage.EnUs);
+                    else if (v is "zh" or "zh-cn") Loc.SetLanguage(AppLanguage.ZhCn);
+                }
+            }
+
             if (!Console.IsOutputRedirected)
                 NativeMethods.AttachConsole(NativeMethods.ATTACH_PARENT_PROCESS);
 
@@ -378,16 +388,16 @@ internal static class Program
         }
         checks["surface_pargb_invariant"] = premulViolations == 0;
 
-        // 6. Settings JSON round-trip persistence
+        // 6. Settings JSON round-trip persistence & bilingual localization completeness
         string cfgPath = Path.Combine(Path.GetTempPath(), $"hwnd_marimba_cfg_{Guid.NewGuid():N}.json");
         bool cfgOk = false;
         try
         {
-            var s1 = new AppSettings { Scale = ScaleKind.Hirajoshi, RootPitchClass = 7, MasterVolume = 0.63f, ReverbMix = 0.42f, Gravity = 1150f, MinimalHud = true };
+            var s1 = new AppSettings { Scale = ScaleKind.Hirajoshi, RootPitchClass = 7, MasterVolume = 0.63f, ReverbMix = 0.42f, Gravity = 1150f, MinimalHud = true, Language = AppLanguage.EnUs };
             if (s1.Save(cfgPath))
             {
                 AppSettings s2 = AppSettings.Load(cfgPath);
-                cfgOk = s2.Scale == ScaleKind.Hirajoshi && s2.RootPitchClass == 7 && MathF.Abs(s2.MasterVolume - 0.63f) < 0.001f && s2.MinimalHud;
+                cfgOk = s2.Scale == ScaleKind.Hirajoshi && s2.RootPitchClass == 7 && MathF.Abs(s2.MasterVolume - 0.63f) < 0.001f && s2.MinimalHud && s2.Language == AppLanguage.EnUs;
             }
         }
         finally
@@ -395,6 +405,31 @@ internal static class Program
             if (File.Exists(cfgPath)) { try { File.Delete(cfgPath); } catch { } }
         }
         checks["settings_roundtrip"] = cfgOk;
+
+        bool locOk = true;
+        AppLanguage prevLang = Loc.Setting;
+        try
+        {
+            Loc.SetLanguage(AppLanguage.EnUs);
+            bool HasCjk(string s) => s.Any(ch => ch >= 0x4E00 && ch <= 0x9FFF);
+            foreach (ScaleKind sk in Enum.GetValues<ScaleKind>())
+                locOk &= !HasCjk(AcousticPitch.GetScaleLabel(sk)) && !HasCjk(AcousticPitch.GetShortScaleLabel(sk));
+            foreach (ArrangementPreset pr in Enum.GetValues<ArrangementPreset>())
+                locOk &= !HasCjk(AcousticPitch.GetPresetLabel(pr));
+            foreach (TimbreKind tk in Enum.GetValues<TimbreKind>())
+            {
+                var p = AcousticPitch.GetTimbreProfile(tk);
+                locOk &= !HasCjk(p.ShortLabel) && !HasCjk(p.FullLabel);
+            }
+            Loc.SetLanguage(AppLanguage.ZhCn);
+            locOk &= AcousticPitch.GetPresetLabel(ArrangementPreset.MajorWaterfall) == "瀑布"
+                  && AcousticPitch.GetTimbreProfile(TimbreKind.WoodenMarimba).ShortLabel == "温润木琴";
+        }
+        finally
+        {
+            Loc.SetLanguage(prevLang);
+        }
+        checks["localization_bilingual_complete"] = locOk;
 
         bool passed = checks.Values.All(v => v);
         var report = new
@@ -528,7 +563,7 @@ internal static class Program
                 ToastAlpha: expandedDrawer ? 1f : 0f,
                 AnimTime: 2.35f,
                 Hovered: CapsuleControlId.None,
-                ToastText: expandedDrawer ? "已召唤「瀑布」· 4 扇玻璃音砖" : null);
+                ToastText: expandedDrawer ? Loc.T("已召唤「瀑布」· 4 扇玻璃音砖", "Summoned Waterfall · 4 glass tiles") : null);
 
             g.TranslateTransform(capX, capY);
             CapsuleLayout.Paint(g, layout, capState);
@@ -544,9 +579,9 @@ internal static class Program
     {
         return
         [
-            MakeVirtualWindow(0x1001, "HwndMarimba", "音砖 #1 · C5", new Rectangle(75, 200, AcousticPitch.WidthForMidi(72, refWidth), 150), true, 1, refWidth, scale, TimbreKind.WoodenMarimba),
-            MakeVirtualWindow(0x1002, "HwndMarimba", "音砖 #2 · G4", new Rectangle(255, 370, AcousticPitch.WidthForMidi(67, refWidth), 150), true, 2, refWidth, scale, TimbreKind.WoodenMarimba),
-            MakeVirtualWindow(0x1003, "HwndMarimba", "音砖 #3 · E4", new Rectangle(455, 540, AcousticPitch.WidthForMidi(64, refWidth), 150), true, 3, refWidth, scale, TimbreKind.MusicBox),
+            MakeVirtualWindow(0x1001, "HwndMarimba", $"{Loc.TileShort(1)} · C5", new Rectangle(75, 200, AcousticPitch.WidthForMidi(72, refWidth), 150), true, 1, refWidth, scale, TimbreKind.WoodenMarimba),
+            MakeVirtualWindow(0x1002, "HwndMarimba", $"{Loc.TileShort(2)} · G4", new Rectangle(255, 370, AcousticPitch.WidthForMidi(67, refWidth), 150), true, 2, refWidth, scale, TimbreKind.WoodenMarimba),
+            MakeVirtualWindow(0x1003, "HwndMarimba", $"{Loc.TileShort(3)} · E4", new Rectangle(455, 540, AcousticPitch.WidthForMidi(64, refWidth), 150), true, 3, refWidth, scale, TimbreKind.MusicBox),
             MakeVirtualWindow(0x2001, "explorer", "hwnd-marimba — Explorer", new Rectangle(560, 230, 275, 225), false, 0, refWidth, scale),
             MakeVirtualWindow(0x3001, "WindowsTerminal", "Windows PowerShell", new Rectangle(945, 220, 290, 240), false, 0, refWidth, scale)
         ];
@@ -559,9 +594,9 @@ internal static class Program
         int w3 = AcousticPitch.WidthForMidi(69, refWidth); // A4
         return
         [
-            MakeVirtualWindow(0x10A1, "HwndMarimba", "音砖 #1 · E5", new Rectangle(42, 225, w1, 148), true, 1, refWidth, ScaleKind.MajorPentatonic, TimbreKind.WoodenMarimba),
-            MakeVirtualWindow(0x10A2, "HwndMarimba", "音砖 #2 · C5", new Rectangle(168, 405, w2 - 36, 148), true, 2, refWidth, ScaleKind.MajorPentatonic, TimbreKind.MusicBox),
-            MakeVirtualWindow(0x10A3, "HwndMarimba", "音砖 #3 · A4", new Rectangle(328, 580, w3, 140), true, 3, refWidth, ScaleKind.MajorPentatonic, TimbreKind.DeepSubBass),
+            MakeVirtualWindow(0x10A1, "HwndMarimba", $"{Loc.TileShort(1)} · E5", new Rectangle(42, 225, w1, 148), true, 1, refWidth, ScaleKind.MajorPentatonic, TimbreKind.WoodenMarimba),
+            MakeVirtualWindow(0x10A2, "HwndMarimba", $"{Loc.TileShort(2)} · C5", new Rectangle(168, 405, w2 - 36, 148), true, 2, refWidth, ScaleKind.MajorPentatonic, TimbreKind.MusicBox),
+            MakeVirtualWindow(0x10A3, "HwndMarimba", $"{Loc.TileShort(3)} · A4", new Rectangle(328, 580, w3, 140), true, 3, refWidth, ScaleKind.MajorPentatonic, TimbreKind.DeepSubBass),
             MakeVirtualWindow(0x20B1, "explorer", "hwnd-marimba", new Rectangle(636, 250, 258, 250), false, 0, refWidth, ScaleKind.MajorPentatonic),
             MakeVirtualWindow(0x30C1, "WindowsTerminal", "Terminal", new Rectangle(960, 272, 278, 240), false, 0, refWidth, ScaleKind.MajorPentatonic)
         ];
@@ -571,11 +606,11 @@ internal static class Program
     {
         return
         [
-            MakeVirtualWindow(0x2101, "HwndMarimba", "音砖 #1 · E5", new Rectangle(140, 235, AcousticPitch.WidthForMidi(76, refWidth), 132), true, 1, refWidth, ScaleKind.MajorPentatonic, TimbreKind.CyberFmBell),
-            MakeVirtualWindow(0x2102, "HwndMarimba", "音砖 #2 · D5", new Rectangle(790, 235, AcousticPitch.WidthForMidi(74, refWidth), 132), true, 2, refWidth, ScaleKind.MajorPentatonic, TimbreKind.CrystalPluck),
-            MakeVirtualWindow(0x2103, "HwndMarimba", "音砖 #3 · C5", new Rectangle(470, 400, AcousticPitch.WidthForMidi(72, refWidth), 132), true, 3, refWidth, ScaleKind.MajorPentatonic, TimbreKind.MusicBox),
-            MakeVirtualWindow(0x2104, "HwndMarimba", "音砖 #4 · A4", new Rectangle(130, 565, AcousticPitch.WidthForMidi(69, refWidth), 132), true, 4, refWidth, ScaleKind.MajorPentatonic, TimbreKind.WarmAnalogPad),
-            MakeVirtualWindow(0x2105, "HwndMarimba", "音砖 #5 · G4", new Rectangle(710, 565, AcousticPitch.WidthForMidi(67, refWidth), 132), true, 5, refWidth, ScaleKind.MajorPentatonic, TimbreKind.DeepSubBass)
+            MakeVirtualWindow(0x2101, "HwndMarimba", $"{Loc.TileShort(1)} · E5", new Rectangle(140, 235, AcousticPitch.WidthForMidi(76, refWidth), 132), true, 1, refWidth, ScaleKind.MajorPentatonic, TimbreKind.CyberFmBell),
+            MakeVirtualWindow(0x2102, "HwndMarimba", $"{Loc.TileShort(2)} · D5", new Rectangle(790, 235, AcousticPitch.WidthForMidi(74, refWidth), 132), true, 2, refWidth, ScaleKind.MajorPentatonic, TimbreKind.CrystalPluck),
+            MakeVirtualWindow(0x2103, "HwndMarimba", $"{Loc.TileShort(3)} · C5", new Rectangle(470, 400, AcousticPitch.WidthForMidi(72, refWidth), 132), true, 3, refWidth, ScaleKind.MajorPentatonic, TimbreKind.MusicBox),
+            MakeVirtualWindow(0x2104, "HwndMarimba", $"{Loc.TileShort(4)} · A4", new Rectangle(130, 565, AcousticPitch.WidthForMidi(69, refWidth), 132), true, 4, refWidth, ScaleKind.MajorPentatonic, TimbreKind.WarmAnalogPad),
+            MakeVirtualWindow(0x2105, "HwndMarimba", $"{Loc.TileShort(5)} · G4", new Rectangle(710, 565, AcousticPitch.WidthForMidi(67, refWidth), 132), true, 5, refWidth, ScaleKind.MajorPentatonic, TimbreKind.DeepSubBass)
         ];
     }
 
@@ -585,7 +620,7 @@ internal static class Program
         ScaleKind scale = ScaleKind.MajorPentatonic, TimbreKind? overrideTimbre = null)
     {
         var (prof, friendly) = isTile && overrideTimbre.HasValue
-            ? (AcousticPitch.GetTimbreProfile(overrideTimbre.Value), $"音砖#{tileNum}")
+            ? (AcousticPitch.GetTimbreProfile(overrideTimbre.Value), Loc.TileShort(tileNum))
             : AcousticPitch.ClassifyProcess(procName);
 
         return new TrackedWindow

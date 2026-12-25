@@ -67,37 +67,37 @@ public static class AcousticPitch
 
     public static string GetScaleLabel(ScaleKind scale) => scale switch
     {
-        ScaleKind.FreeChromatic => "自由滑音",
-        ScaleKind.MajorPentatonic => "大调五声",
-        ScaleKind.MinorPentatonic => "小调五声",
-        ScaleKind.Dorian => "多利亚",
-        ScaleKind.Lydian => "利底亚",
-        ScaleKind.Hirajoshi => "平调子",
-        ScaleKind.Chromatic12Tet => "半音阶",
-        _ => "大调五声"
+        ScaleKind.FreeChromatic => Loc.T("自由滑音", "Free Glide"),
+        ScaleKind.MajorPentatonic => Loc.T("大调五声", "Major Pent"),
+        ScaleKind.MinorPentatonic => Loc.T("小调五声", "Minor Pent"),
+        ScaleKind.Dorian => Loc.T("多利亚", "Dorian"),
+        ScaleKind.Lydian => Loc.T("利底亚", "Lydian"),
+        ScaleKind.Hirajoshi => Loc.T("平调子", "Hirajoshi"),
+        ScaleKind.Chromatic12Tet => Loc.T("半音阶", "Chromatic"),
+        _ => Loc.T("大调五声", "Major Pent")
     };
 
     public static string GetShortScaleLabel(ScaleKind scale) => scale switch
     {
-        ScaleKind.FreeChromatic => "自由",
-        ScaleKind.MajorPentatonic => "大五声",
-        ScaleKind.MinorPentatonic => "小五声",
-        ScaleKind.Dorian => "多利亚",
-        ScaleKind.Lydian => "利底亚",
-        ScaleKind.Hirajoshi => "平调子",
-        ScaleKind.Chromatic12Tet => "半音",
-        _ => "大五声"
+        ScaleKind.FreeChromatic => Loc.T("自由", "Free"),
+        ScaleKind.MajorPentatonic => Loc.T("大五声", "Maj Pent"),
+        ScaleKind.MinorPentatonic => Loc.T("小五声", "Min Pent"),
+        ScaleKind.Dorian => Loc.T("多利亚", "Dorian"),
+        ScaleKind.Lydian => Loc.T("利底亚", "Lydian"),
+        ScaleKind.Hirajoshi => Loc.T("平调子", "Hirajoshi"),
+        ScaleKind.Chromatic12Tet => Loc.T("半音", "12-TET"),
+        _ => Loc.T("大五声", "Maj Pent")
     };
 
     public static string GetRootName(int rootPitchClass) => NoteNames[((rootPitchClass % 12) + 12) % 12];
 
     public static string GetPresetLabel(ArrangementPreset preset) => preset switch
     {
-        ArrangementPreset.MajorWaterfall => "瀑布",
-        ArrangementPreset.PentatonicChime => "风铃",
-        ArrangementPreset.PlasmaTowers => "共鸣腔",
-        ArrangementPreset.LaserPrism => "棱镜",
-        _ => "瀑布"
+        ArrangementPreset.MajorWaterfall => Loc.T("瀑布", "Waterfall"),
+        ArrangementPreset.PentatonicChime => Loc.T("风铃", "Wind Chime"),
+        ArrangementPreset.PlasmaTowers => Loc.T("共鸣腔", "Chamber"),
+        ArrangementPreset.LaserPrism => Loc.T("棱镜", "Prism"),
+        _ => Loc.T("瀑布", "Waterfall")
     };
 
     public static bool IsInScale(int midi, ScaleKind scale, int rootPitchClass)
@@ -299,12 +299,12 @@ public static class AcousticPitch
     // Refined Apple Titanium / Mineral Pastel acoustic palette
     public static TimbreProfile GetTimbreProfile(TimbreKind kind) => kind switch
     {
-        TimbreKind.WoodenMarimba => new(kind, "温润木琴", "温润玫瑰木琴", Color.FromArgb(245, 208, 138), Color.FromArgb(226, 168, 87)),
-        TimbreKind.WarmAnalogPad => new(kind, "毛毡钢琴", "柔和毛毡钢琴", Color.FromArgb(240, 238, 232), Color.FromArgb(196, 210, 230)),
-        TimbreKind.CyberFmBell => new(kind, "颤音琴", "流光铝片颤音琴", Color.FromArgb(154, 213, 255), Color.FromArgb(100, 168, 240)),
-        TimbreKind.CrystalPluck => new(kind, "玻璃琴", "水晶玻璃竖琴", Color.FromArgb(203, 184, 255), Color.FromArgb(154, 139, 242)),
-        TimbreKind.DeepSubBass => new(kind, "丝绒低音", "丝绒共鸣低音", Color.FromArgb(242, 167, 190), Color.FromArgb(201, 123, 156)),
-        TimbreKind.MusicBox => new(kind, "钢片琴", "晶莹钢片八音盒", Color.FromArgb(163, 232, 206), Color.FromArgb(100, 199, 168)),
+        TimbreKind.WoodenMarimba => new(kind, Loc.T("温润木琴", "Marimba"), Loc.T("温润玫瑰木琴", "Warm Marimba"), Color.FromArgb(245, 208, 138), Color.FromArgb(226, 168, 87)),
+        TimbreKind.WarmAnalogPad => new(kind, Loc.T("毛毡钢琴", "Felt Piano"), Loc.T("柔和毛毡钢琴", "Soft Felt Piano"), Color.FromArgb(240, 238, 232), Color.FromArgb(196, 210, 230)),
+        TimbreKind.CyberFmBell => new(kind, Loc.T("颤音琴", "Vibraphone"), Loc.T("流光铝片颤音琴", "Concert Vibraphone"), Color.FromArgb(154, 213, 255), Color.FromArgb(100, 168, 240)),
+        TimbreKind.CrystalPluck => new(kind, Loc.T("玻璃琴", "Glass Harp"), Loc.T("水晶玻璃竖琴", "Crystal Glass Harp"), Color.FromArgb(203, 184, 255), Color.FromArgb(154, 139, 242)),
+        TimbreKind.DeepSubBass => new(kind, Loc.T("丝绒低音", "Velvet Bass"), Loc.T("丝绒共鸣低音", "Velvet Sub Bass"), Color.FromArgb(242, 167, 190), Color.FromArgb(201, 123, 156)),
+        TimbreKind.MusicBox => new(kind, Loc.T("钢片琴", "Celesta"), Loc.T("晶莹钢片八音盒", "Crystal Celesta"), Color.FromArgb(163, 232, 206), Color.FromArgb(100, 199, 168)),
         _ => GetTimbreProfile(TimbreKind.CrystalPluck)
     };
 
@@ -336,12 +336,12 @@ public static class AcousticPitch
             "qq" => "QQ",
             "discord" => "Discord",
             "spotify" => "Spotify",
-            "cloudmusic" => "网易云",
+            "cloudmusic" => Loc.T("网易云", "NetEase"),
             "obsidian" => "Obsidian",
             "taskmgr" => "TaskMgr",
             "calculatorapp" or "calc" => "Calc",
             "mspaint" => "Paint",
-            "hwndmarimba" => "音砖",
+            "hwndmarimba" => Loc.T("音砖", "Tile"),
             _ => string.IsNullOrEmpty(raw)
                 ? "Window"
                 : raw.Length > 10 ? raw[..9] + "…" : raw

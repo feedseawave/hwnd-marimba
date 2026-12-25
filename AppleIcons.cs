@@ -20,6 +20,8 @@ public static class AppleIcons
 
     public static Font CreateUiFont(float sizePx, bool semibold = false)
     {
+        if (Loc.IsEnglish)
+            return CreateLatinFont(sizePx, semibold);
         // Microsoft YaHei UI renders both crisp CJK and clean geometric Latin in GDI+
         return new Font("Microsoft YaHei UI", Math.Max(6f, sizePx), semibold ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.Pixel);
     }

@@ -280,19 +280,19 @@ public sealed class CapsuleLayout
         bool laserSel = st.ModeThumbT > 0.5f;
         Color colM = laserSel ? Color.FromArgb(200, 242, 242, 247) : Color.FromArgb(245, 20, 20, 24);
         Color colL = laserSel ? Color.FromArgb(245, 20, 20, 24) : Color.FromArgb(200, 242, 242, 247);
-        AppleIcons.DrawPearlMode(g, new RectangleF(rM.Left + 10f * s, rM.Top + 7.5f * s, 13f * s, 13f * s), colM, s * 0.9f);
+        AppleIcons.DrawPearlMode(g, new RectangleF(rM.Left + 8.5f * s, rM.Top + 7.5f * s, 12.5f * s, 12.5f * s), colM, s * 0.9f);
         using (var bm = new SolidBrush(colM))
-            g.DrawString("音珠", fUiBold, bm, new RectangleF(rM.Left + 24f * s, rM.Top, rM.Width - 28f * s, rM.Height), sfLeft);
+            g.DrawString(Loc.T("音珠", "Pearl"), fUiBold, bm, new RectangleF(rM.Left + 22f * s, rM.Top, rM.Width - 24f * s, rM.Height), sfLeft);
 
-        AppleIcons.DrawPrismMode(g, new RectangleF(rL.Left + 10f * s, rL.Top + 7.5f * s, 13f * s, 13f * s), colL, s * 0.9f);
+        AppleIcons.DrawPrismMode(g, new RectangleF(rL.Left + 8.5f * s, rL.Top + 7.5f * s, 12.5f * s, 12.5f * s), colL, s * 0.9f);
         using (var bl = new SolidBrush(colL))
-            g.DrawString("光弦", fUiBold, bl, new RectangleF(rL.Left + 24f * s, rL.Top, rL.Width - 28f * s, rL.Height), sfLeft);
+            g.DrawString(Loc.T("光弦", "Prism"), fUiBold, bl, new RectangleF(rL.Left + 22f * s, rL.Top, rL.Width - 24f * s, rL.Height), sfLeft);
 
         // Scale quick pill
         RectangleF rScale = layout.GetRect(CapsuleControlId.ScaleBar);
         DrawTonalPill(g, rScale, st.Hovered == CapsuleControlId.ScaleBar ? 38 : 16, false, 1f);
         string shortScale = st.Scale == ScaleKind.FreeChromatic
-            ? "自由滑音"
+            ? Loc.T("自由滑音", "Free Glide")
             : $"{AcousticPitch.GetRootName(st.RootPitchClass)} {AcousticPitch.GetShortScaleLabel(st.Scale)}";
         using (var sb = new SolidBrush(Color.FromArgb(228, 244, 244, 248)))
             g.DrawString(shortScale, fUi, sb, rScale, sfCenter);
@@ -331,13 +331,13 @@ public sealed class CapsuleLayout
                 // Row 2: Apple Control Center thick pill sliders (Volume & Reverb)
                 float volNorm = st.IsMuted ? 0f : st.MasterVolume;
                 DrawControlCenterSlider(g, layout.GetRect(CapsuleControlId.SliderVolume), volNorm,
-                    st.IsMuted ? "已静音" : "音量", $"{(int)Math.Round(volNorm * 100)}%",
+                    st.IsMuted ? Loc.T("已静音", "Muted") : Loc.T("音量", "Volume"), $"{(int)Math.Round(volNorm * 100)}%",
                     (gg, ir, col) => AppleIcons.DrawSpeaker(gg, ir, col, s * 0.9f, st.IsMuted),
                     fSmall, fVal, sfLeft, sfRight, s, contentAlpha);
 
                 float revNorm = Math.Clamp(st.ReverbMix / 0.75f, 0f, 1f);
                 DrawControlCenterSlider(g, layout.GetRect(CapsuleControlId.SliderReverb), revNorm,
-                    "空间混响", $"{(int)Math.Round(revNorm * 100)}%",
+                    Loc.T("空间混响", "Reverb"), $"{(int)Math.Round(revNorm * 100)}%",
                     (gg, ir, col) => AppleIcons.DrawReverb(gg, ir, col, s * 0.9f),
                     fSmall, fVal, sfLeft, sfRight, s, contentAlpha);
 
@@ -347,7 +347,7 @@ public sealed class CapsuleLayout
                 {
                     float angNorm = Math.Clamp((st.LaserAngleDeg - 10f) / 160f, 0f, 1f);
                     DrawControlCenterSlider(g, layout.GetRect(CapsuleControlId.SliderPrimary), angNorm,
-                        "光束角度", $"{st.LaserAngleDeg:F0}°",
+                        Loc.T("光束角度", "Beam Angle"), $"{st.LaserAngleDeg:F0}°",
                         (gg, ir, col) => AppleIcons.DrawPrismMode(gg, ir, col, s * 0.9f),
                         fSmall, fVal, sfLeft, sfRight, s, contentAlpha);
                 }
@@ -355,29 +355,29 @@ public sealed class CapsuleLayout
                 {
                     float rateNorm = Math.Clamp((st.SpawnRatePerSec - 0.3f) / 4.7f, 0f, 1f);
                     DrawControlCenterSlider(g, layout.GetRect(CapsuleControlId.SliderPrimary), rateNorm,
-                        "音珠流速", $"{st.SpawnRatePerSec:F1} / s",
+                        Loc.T("音珠流速", "Flow Rate"), $"{st.SpawnRatePerSec:F1} / s",
                         (gg, ir, col) => AppleIcons.DrawTempo(gg, ir, col),
                         fSmall, fVal, sfLeft, sfRight, s, contentAlpha);
                 }
 
                 // Row 4: Tuning & surface toggles
-                DrawTextPill(g, layout.GetRect(CapsuleControlId.Root), $"根音 {AcousticPitch.GetRootName(st.RootPitchClass)}",
+                DrawTextPill(g, layout.GetRect(CapsuleControlId.Root), $"{Loc.T("根音", "Root")} {AcousticPitch.GetRootName(st.RootPitchClass)}",
                     st.Hovered == CapsuleControlId.Root, false, fSmall, sfCenter, contentAlpha);
                 DrawTextPill(g, layout.GetRect(CapsuleControlId.ScaleDrawer), AcousticPitch.GetScaleLabel(st.Scale),
                     st.Hovered == CapsuleControlId.ScaleDrawer, false, fSmall, sfCenter, contentAlpha);
-                DrawTextPill(g, layout.GetRect(CapsuleControlId.FretMode), st.FrettedWindows ? "顶边琴键" : "单音琴砖",
+                DrawTextPill(g, layout.GetRect(CapsuleControlId.FretMode), st.FrettedWindows ? Loc.T("顶边琴键", "Fretted Top") : Loc.T("单音琴砖", "Single Note"),
                     st.Hovered == CapsuleControlId.FretMode, st.FrettedWindows, fSmall, sfCenter, contentAlpha);
-                DrawTextPill(g, layout.GetRect(CapsuleControlId.BassFloor), "底板低音",
+                DrawTextPill(g, layout.GetRect(CapsuleControlId.BassFloor), Loc.T("底板低音", "Bass Floor"),
                     st.Hovered == CapsuleControlId.BassFloor, st.BassFloorEnabled, fSmall, sfCenter, contentAlpha);
 
                 // Row 5: Utility footer pills
-                DrawTextPill(g, layout.GetRect(CapsuleControlId.AddTile), "+ 音砖",
+                DrawTextPill(g, layout.GetRect(CapsuleControlId.AddTile), Loc.T("+ 音砖", "+ Tile"),
                     st.Hovered == CapsuleControlId.AddTile, false, fSmall, sfCenter, contentAlpha);
-                DrawTextPill(g, layout.GetRect(CapsuleControlId.Dismiss), "回收",
+                DrawTextPill(g, layout.GetRect(CapsuleControlId.Dismiss), Loc.T("回收", "Close"),
                     st.Hovered == CapsuleControlId.Dismiss && st.SummonedTileCount > 0, false, fSmall, sfCenter, contentAlpha, dimmed: st.SummonedTileCount == 0);
-                DrawTextPill(g, layout.GetRect(CapsuleControlId.AddEmitter), $"发射 {st.EmitterCount}/{AcousticWorld.MaxEmitters}",
+                DrawTextPill(g, layout.GetRect(CapsuleControlId.AddEmitter), $"{Loc.T("发射", "Emit")} {st.EmitterCount}/{AcousticWorld.MaxEmitters}",
                     st.Hovered == CapsuleControlId.AddEmitter && st.EmitterCount < AcousticWorld.MaxEmitters, false, fSmall, sfCenter, contentAlpha, dimmed: st.EmitterCount >= AcousticWorld.MaxEmitters);
-                DrawTextPill(g, layout.GetRect(CapsuleControlId.ClearOrSweep), isLaser ? (st.LaserSweepEnabled ? "摆扫" : "锁定") : "清空",
+                DrawTextPill(g, layout.GetRect(CapsuleControlId.ClearOrSweep), isLaser ? (st.LaserSweepEnabled ? Loc.T("摆扫", "Sweep") : Loc.T("锁定", "Fixed")) : Loc.T("清空", "Clear"),
                     st.Hovered == CapsuleControlId.ClearOrSweep, isLaser && st.LaserSweepEnabled, fSmall, sfCenter, contentAlpha);
 
                 RectangleF rRec = layout.GetRect(CapsuleControlId.Record);
@@ -389,11 +389,11 @@ public sealed class CapsuleLayout
                     float dd = 6.5f * s;
                     g.FillEllipse(db, rRec.Left + 11f * s, rRec.Top + (rRec.Height - dd) * 0.5f, dd, dd);
                 }
-                string recLabel = st.IsRecording ? $"{TimeSpan.FromSeconds(st.RecordingSeconds):mm\\:ss}" : "录制";
+                string recLabel = st.IsRecording ? $"{TimeSpan.FromSeconds(st.RecordingSeconds):mm\\:ss}" : Loc.T("录制", "Record");
                 using (var rb = new SolidBrush(Color.FromArgb((int)(contentAlpha * 240), 250, 248, 250)))
                     g.DrawString(recLabel, st.IsRecording ? fVal : fSmall, rb, new RectangleF(rRec.Left + 21f * s, rRec.Top, rRec.Width - 26f * s, rRec.Height), sfLeft);
 
-                DrawTextPill(g, layout.GetRect(CapsuleControlId.Tray), "托盘",
+                DrawTextPill(g, layout.GetRect(CapsuleControlId.Tray), Loc.T("托盘", "Tray"),
                     st.Hovered == CapsuleControlId.Tray, false, fSmall, sfCenter, contentAlpha);
 
                 g.Restore(saved);
@@ -569,9 +569,17 @@ public sealed class ControlCapsuleForm : Form
     private readonly Stopwatch _clock = Stopwatch.StartNew();
     private readonly NotifyIcon _trayIcon;
     private readonly ContextMenuStrip _trayMenu;
+    private readonly ToolStripMenuItem _trayShowItem;
     private readonly ToolStripMenuItem _trayPauseItem;
     private readonly ToolStripMenuItem _trayMuteItem;
     private readonly ToolStripMenuItem _trayMonitorItem;
+    private readonly ToolStripMenuItem _traySummonItem;
+    private readonly ToolStripMenuItem _trayDismissItem;
+    private readonly ToolStripMenuItem _trayLangMenu;
+    private readonly ToolStripMenuItem _trayLangAuto;
+    private readonly ToolStripMenuItem _trayLangZh;
+    private readonly ToolStripMenuItem _trayLangEn;
+    private readonly ToolStripMenuItem _trayExitItem;
 
     private OverlayWindow _overlay;
     private Screen[] _screens = Screen.AllScreens;
@@ -605,6 +613,8 @@ public sealed class ControlCapsuleForm : Form
     {
         _activateMsgId = activateMsgId;
         _settings = AppSettings.Load();
+        if (Loc.Setting == AppLanguage.Auto)
+            Loc.SetLanguage(_settings.Language);
 
         _screens = Screen.AllScreens;
         _monitorIndex = Math.Clamp(_settings.MonitorIndex, 0, Math.Max(0, _screens.Length - 1));
@@ -654,28 +664,39 @@ public sealed class ControlCapsuleForm : Form
         Icon? appIcon = TryLoadAppIcon();
         if (appIcon != null) Icon = appIcon;
 
-        _trayMenu = new ContextMenuStrip { ShowImageMargin = false };
-        _trayMenu.Items.Add("显示灵动岛", null, (_, _) => RestoreAndCenterCapsule());
+        _trayMenu = new ContextMenuStrip { ShowImageMargin = true };
+        _trayShowItem = new ToolStripMenuItem(string.Empty, null, (_, _) => RestoreAndCenterCapsule());
+        _trayPauseItem = new ToolStripMenuItem(string.Empty, null, (_, _) => TogglePause());
+        _trayMuteItem = new ToolStripMenuItem(string.Empty, null, (_, _) => ToggleMute());
+        _trayMonitorItem = new ToolStripMenuItem(string.Empty, null, (_, _) => CycleMonitor()) { Enabled = _screens.Length > 1 };
+        _traySummonItem = new ToolStripMenuItem(string.Empty, null, (_, _) => SummonPreset(_settings.LastPreset));
+        _trayDismissItem = new ToolStripMenuItem(string.Empty, null, (_, _) => DismissTiles());
+        _trayLangMenu = new ToolStripMenuItem("Language / 语言");
+        _trayLangAuto = new ToolStripMenuItem("Auto (System)", null, (_, _) => SetAppLanguage(AppLanguage.Auto));
+        _trayLangZh = new ToolStripMenuItem("简体中文", null, (_, _) => SetAppLanguage(AppLanguage.ZhCn));
+        _trayLangEn = new ToolStripMenuItem("English", null, (_, _) => SetAppLanguage(AppLanguage.EnUs));
+        _trayLangMenu.DropDownItems.AddRange([_trayLangAuto, _trayLangZh, _trayLangEn]);
+        _trayExitItem = new ToolStripMenuItem(string.Empty, null, (_, _) => Close());
+
+        _trayMenu.Items.Add(_trayShowItem);
         _trayMenu.Items.Add(new ToolStripSeparator());
-        _trayPauseItem = new ToolStripMenuItem("暂停 (F8)", null, (_, _) => TogglePause());
-        _trayMuteItem = new ToolStripMenuItem("静音 (F6)", null, (_, _) => ToggleMute());
-        _trayMonitorItem = new ToolStripMenuItem("切换显示器", null, (_, _) => CycleMonitor()) { Enabled = _screens.Length > 1 };
         _trayMenu.Items.Add(_trayPauseItem);
         _trayMenu.Items.Add(_trayMuteItem);
         _trayMenu.Items.Add(_trayMonitorItem);
-        _trayMenu.Items.Add("召唤玻璃音砖", null, (_, _) => SummonPreset(_settings.LastPreset));
-        _trayMenu.Items.Add("回收全部音砖", null, (_, _) => DismissTiles());
+        _trayMenu.Items.Add(_traySummonItem);
+        _trayMenu.Items.Add(_trayDismissItem);
+        _trayMenu.Items.Add(_trayLangMenu);
         _trayMenu.Items.Add(new ToolStripSeparator());
-        _trayMenu.Items.Add("退出 (F9)", null, (_, _) => Close());
+        _trayMenu.Items.Add(_trayExitItem);
 
         _trayIcon = new NotifyIcon
         {
             Icon = appIcon ?? SystemIcons.Application,
-            Text = "HWND-Marimba (F9 退出)",
             ContextMenuStrip = _trayMenu,
             Visible = true
         };
         _trayIcon.DoubleClick += (_, _) => RestoreAndCenterCapsule();
+        RefreshLocalizedTrayMenu();
 
         SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
 
@@ -734,7 +755,7 @@ public sealed class ControlCapsuleForm : Form
         _world.SpawnBurst(_workArea, 2, _dpiScale);
         _lastTimeSec = _clock.Elapsed.TotalSeconds;
         _frameTimer.Start();
-        ShowToast("拖窗口边缘弯音 · 滚轮旋转发射点 · 点 ··· 展开", 3.6);
+        ShowToast(Loc.T("拖窗口边缘弯音 · 滚轮旋转发射点 · 点 ··· 展开", "Drag window edges to pitch-bend · Scroll orb to aim · Click ···"), 3.6);
     }
 
     protected override void OnDpiChanged(DpiChangedEventArgs e)
@@ -1001,7 +1022,7 @@ public sealed class ControlCapsuleForm : Form
     {
         if (_world.RemoveEmitter(id))
         {
-            ShowToast($"发射点已移除 · {_world.Emitters.Count}/{AcousticWorld.MaxEmitters}");
+            ShowToast(Loc.T($"发射点已移除 · {_world.Emitters.Count}/{AcousticWorld.MaxEmitters}", $"Emitter removed · {_world.Emitters.Count}/{AcousticWorld.MaxEmitters}"));
             _dirtyCapsule = true;
         }
     }
@@ -1050,31 +1071,58 @@ public sealed class ControlCapsuleForm : Form
         _world.ClearBalls();
         _world.SpawnBurst(_workArea, 2, _dpiScale);
         SyncTurretWindows();
-        ShowToast($"已召唤「{AcousticPitch.GetPresetLabel(preset)}」· {count} 扇玻璃音砖");
+        ShowToast(Loc.T($"已召唤「{AcousticPitch.GetPresetLabel(preset)}」· {count} 扇玻璃音砖", $"Summoned {AcousticPitch.GetPresetLabel(preset)} · {count} glass tiles"));
         _dirtyCapsule = true;
     }
 
     private void DismissTiles()
     {
         int closed = _scanner.DismissAllTiles();
-        if (closed > 0) ShowToast($"已回收 {closed} 扇音砖");
+        if (closed > 0) ShowToast(Loc.T($"已回收 {closed} 扇音砖", $"Closed {closed} tiles"));
         _dirtyCapsule = true;
+    }
+
+    private void SetAppLanguage(AppLanguage lang)
+    {
+        Loc.SetLanguage(lang);
+        _settings.Language = lang;
+        _settings.Save();
+        RefreshLocalizedTrayMenu();
+        ShowToast(Loc.T("语言 · 简体中文", "Language · English"));
+        _dirtyCapsule = true;
+    }
+
+    private void RefreshLocalizedTrayMenu()
+    {
+        _trayShowItem.Text = Loc.T("显示灵动岛", "Show Dynamic Island");
+        _trayPauseItem.Text = _world.IsPaused ? Loc.T("继续 (F8)", "Resume (F8)") : Loc.T("暂停 (F8)", "Pause (F8)");
+        _trayMuteItem.Text = _synth.IsMuted ? Loc.T("取消静音 (F6)", "Unmute (F6)") : Loc.T("静音 (F6)", "Mute (F6)");
+        _trayMonitorItem.Text = Loc.T("切换显示器", "Switch Monitor");
+        _traySummonItem.Text = Loc.T("召唤玻璃音砖", "Summon Glass Tiles");
+        _trayDismissItem.Text = Loc.T("回收全部音砖", "Close All Tiles");
+        _trayLangMenu.Text = Loc.T("语言 / Language", "Language / 语言");
+        _trayLangAuto.Text = Loc.T("跟随系统 (Auto)", "Auto (System)");
+        _trayLangAuto.Checked = _settings.Language == AppLanguage.Auto;
+        _trayLangZh.Checked = _settings.Language == AppLanguage.ZhCn;
+        _trayLangEn.Checked = _settings.Language == AppLanguage.EnUs;
+        _trayExitItem.Text = Loc.T("退出 (F9)", "Exit (F9)");
+        _trayIcon.Text = Loc.T("HWND-Marimba (F9 退出)", "HWND-Marimba (F9 Exit)");
     }
 
     private void TogglePause()
     {
         _world.IsPaused = !_world.IsPaused;
         if (_world.IsPaused) _synth.SilenceSlidesAndScheduled();
-        _trayPauseItem.Text = _world.IsPaused ? "继续 (F8)" : "暂停 (F8)";
-        ShowToast(_world.IsPaused ? "已暂停" : "继续演奏");
+        _trayPauseItem.Text = _world.IsPaused ? Loc.T("继续 (F8)", "Resume (F8)") : Loc.T("暂停 (F8)", "Pause (F8)");
+        ShowToast(_world.IsPaused ? Loc.T("已暂停", "Paused") : Loc.T("继续演奏", "Resumed"));
         _dirtyCapsule = true;
     }
 
     private void ToggleMute()
     {
         _synth.IsMuted = !_synth.IsMuted;
-        _trayMuteItem.Text = _synth.IsMuted ? "取消静音 (F6)" : "静音 (F6)";
-        ShowToast(_synth.IsMuted ? "已静音" : "声音已开启");
+        _trayMuteItem.Text = _synth.IsMuted ? Loc.T("取消静音 (F6)", "Unmute (F6)") : Loc.T("静音 (F6)", "Mute (F6)");
+        ShowToast(_synth.IsMuted ? Loc.T("已静音", "Muted") : Loc.T("声音已开启", "Audio On"));
         _dirtyCapsule = true;
     }
 
@@ -1096,7 +1144,7 @@ public sealed class ControlCapsuleForm : Form
         _world.RootPitchClass = next;
         _scanner.RootPitchClass = next;
         _settings.RootPitchClass = next;
-        ShowToast($"根音 {AcousticPitch.GetRootName(next)}");
+        ShowToast($"{Loc.T("根音", "Root")} {AcousticPitch.GetRootName(next)}");
         _dirtyCapsule = true;
     }
 
@@ -1110,7 +1158,7 @@ public sealed class ControlCapsuleForm : Form
         _workArea = _screens[_monitorIndex].WorkingArea;
         _overlay.SetBounds(_screenBounds);
         RefreshDpiAndLayout(centerCapsule: true);
-        ShowToast($"显示器 {_monitorIndex + 1} / {_screens.Length}");
+        ShowToast($"{Loc.T("显示器", "Display")} {_monitorIndex + 1} / {_screens.Length}");
     }
 
     private void ToggleRecording()
@@ -1118,7 +1166,7 @@ public sealed class ControlCapsuleForm : Form
         if (_synth.IsRecording)
         {
             string? saved = _synth.StopRecording();
-            ShowToast(saved != null ? $"已保存 · {Path.GetFileName(saved)}" : "录制失败", 3.6);
+            ShowToast(saved != null ? $"{Loc.T("已保存", "Saved")} · {Path.GetFileName(saved)}" : Loc.T("录制失败", "Recording failed"), 3.6);
         }
         else
         {
@@ -1126,8 +1174,8 @@ public sealed class ControlCapsuleForm : Form
                 ? Environment.CurrentDirectory
                 : AppContext.BaseDirectory;
             string file = Path.Combine(baseDir, "recordings", $"marimba_{DateTime.Now:yyyyMMdd_HHmmss}.wav");
-            if (_synth.StartRecording(file)) ShowToast("正在录制 44.1kHz 立体声 WAV");
-            else ShowToast("无法启动录制");
+            if (_synth.StartRecording(file)) ShowToast(Loc.T("正在录制 44.1kHz 立体声 WAV", "Recording 44.1 kHz stereo WAV"));
+            else ShowToast(Loc.T("无法启动录制", "Could not start recording"));
         }
         _dirtyCapsule = true;
     }
@@ -1137,7 +1185,7 @@ public sealed class ControlCapsuleForm : Form
         _hiddenToTray = true;
         _drawerExpanded = false;
         Hide();
-        _trayIcon.ShowBalloonTip(1800, "HWND-Marimba", "已隐藏至托盘，双击图标恢复，F9 退出。", ToolTipIcon.None);
+        _trayIcon.ShowBalloonTip(1800, "HWND-Marimba", Loc.T("已隐藏至托盘，双击图标恢复，F9 退出。", "Minimized to tray. Double-click to restore, F9 to exit."), ToolTipIcon.None);
     }
 
     public void RestoreAndCenterCapsule()
@@ -1203,7 +1251,7 @@ public sealed class ControlCapsuleForm : Form
             case CapsuleControlId.FretMode:
                 _world.FrettedWindows = !_world.FrettedWindows;
                 _settings.FrettedWindows = _world.FrettedWindows;
-                ShowToast(_world.FrettedWindows ? "顶边琴键 · 左低右高" : "单音琴砖 · 整窗一音");
+                ShowToast(_world.FrettedWindows ? Loc.T("顶边琴键 · 左低右高", "Fretted Top · Low to High") : Loc.T("单音琴砖 · 整窗一音", "Single Note · Whole Window"));
                 _dirtyCapsule = true;
                 return;
             case CapsuleControlId.BassFloor:
@@ -1217,7 +1265,7 @@ public sealed class ControlCapsuleForm : Form
                 int midi = notes[_scanner.SummonedTileCount % notes.Length];
                 TimbreKind timbre = (TimbreKind)(_scanner.SummonedTileCount % 6);
                 _scanner.SpawnSingleTile(_workArea, _screenBounds.Width, _dpiScale, midi, timbre);
-                ShowToast($"共 {_scanner.SummonedTileCount} 扇玻璃音砖");
+                ShowToast(Loc.T($"共 {_scanner.SummonedTileCount} 扇玻璃音砖", $"{_scanner.SummonedTileCount} glass tiles active"));
                 _dirtyCapsule = true;
                 return;
             }
@@ -1228,7 +1276,7 @@ public sealed class ControlCapsuleForm : Form
                 if (_world.AddEmitter(nx, 0.14f, nx > 0.5f ? 132f : 48f, 210f) != null)
                 {
                     SyncTurretWindows();
-                    ShowToast($"发射点 {_world.Emitters.Count}/{AcousticWorld.MaxEmitters} · 右键可移除");
+                    ShowToast(Loc.T($"发射点 {_world.Emitters.Count}/{AcousticWorld.MaxEmitters} · 右键可移除", $"Emitter {_world.Emitters.Count}/{AcousticWorld.MaxEmitters} · Right-click to remove"));
                 }
                 _dirtyCapsule = true;
                 return;

@@ -11,6 +11,7 @@ namespace HwndMarimba;
 public sealed class SceneRenderer : IDisposable
 {
     private float _dpiScale = 1f;
+    private int _langVersion;
 
     private Font _fontCaption = null!;
     private Font _fontNoteFloat = null!;
@@ -67,6 +68,7 @@ public sealed class SceneRenderer : IDisposable
 
     private void RebuildFonts(float s)
     {
+        _langVersion = Loc.Version;
         _fontCaption?.Dispose();
         _fontNoteFloat?.Dispose();
         _fontTiny?.Dispose();
@@ -103,6 +105,8 @@ public sealed class SceneRenderer : IDisposable
         RectangleF? capsuleExclusionRect = null,
         bool drawTurretsOnOverlay = false)
     {
+        if (_langVersion != Loc.Version)
+            RebuildFonts(_dpiScale);
         g.SmoothingMode = SmoothingMode.AntiAlias;
         g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
         g.CompositingQuality = CompositingQuality.HighSpeed;
@@ -265,7 +269,7 @@ public sealed class SceneRenderer : IDisposable
     private void DrawNoFloatingWindowsHint(Graphics g, Rectangle workArea)
     {
         float s = _dpiScale;
-        const string msg = "点击顶部灵动岛召唤玻璃音砖，或还原任意窗口开始演奏";
+        string msg = Loc.T("点击顶部灵动岛召唤玻璃音砖，或还原任意窗口开始演奏", "Click the top island to summon glass tiles, or restore any window to play");
         SizeF sz = g.MeasureString(msg, _fontPill);
         float bw = Math.Min(sz.Width + 36f * s, workArea.Width - 40f * s);
         float bh = 36f * s;
@@ -280,7 +284,7 @@ public sealed class SceneRenderer : IDisposable
     private void DrawPausedBadge(Graphics g, Rectangle workArea)
     {
         float s = _dpiScale;
-        const string txt = "已暂停 · F8 恢复";
+        string txt = Loc.T("已暂停 · F8 恢复", "Paused · F8 Resume");
         SizeF sz = g.MeasureString(txt, _fontCaption);
         float pw = sz.Width + 24f * s;
         float ph = 26f * s;
@@ -603,7 +607,7 @@ public sealed class SceneRenderer : IDisposable
         float s = _dpiScale;
         Rectangle r = win.Bounds;
         string text = win.IsMuted
-            ? $"{win.DisplayName} · 已静音"
+            ? $"{win.DisplayName} · {Loc.T("已静音", "Muted")}"
             : win.LockedMidi.HasValue
                 ? $"{win.DisplayName} · {win.Pitch.NoteName}"
                 : $"{win.DisplayName} · {win.MaterialShortLabel}";
@@ -726,7 +730,7 @@ public sealed class SceneRenderer : IDisposable
             _penDash.Color = Color.FromArgb(195, 255, 118, 108);
             _penDash.Width = 1.4f * s;
             g.DrawEllipse(_penDash, pos.X - wr, pos.Y - wr, wr * 2f, wr * 2f);
-            const string warn = "移出窗口";
+            string warn = Loc.T("移出窗口", "Move out");
             SizeF sz = g.MeasureString(warn, _fontCaption);
             var pill = new RectangleF(pos.X - sz.Width * 0.5f - 8f * s, pos.Y + 25f * s, sz.Width + 16f * s, 20f * s);
             DrawObsidianGlassPill(g, pill, 10f * s, fillAlpha: 204);
@@ -1198,7 +1202,7 @@ public sealed class SceneRenderer : IDisposable
         }
 
         _brush.Color = Color.FromArgb(132, 224, 228, 236);
-        g.DrawString("F6 静音 · F7 发射 · F8 暂停 · F9 退出", _fontCaption, _brush,
+        g.DrawString(Loc.T("F6 静音 · F7 发射 · F8 暂停 · F9 退出", "F6 Mute · F7 Burst · F8 Pause · F9 Exit"), _fontCaption, _brush,
             new RectangleF(width - 280f * s, taskbar.Top, 260f * s, tbH), _sfRight);
     }
 

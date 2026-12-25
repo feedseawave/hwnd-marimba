@@ -26,6 +26,8 @@ public sealed class EmitterTurretForm : Form
     private Font _fontIdx = null!;
     private readonly StringFormat _sfCenter = new() { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
     private readonly ContextMenuStrip _menu;
+    private readonly ToolStripMenuItem _burstItem;
+    private readonly ToolStripMenuItem _resetItem;
     private readonly ToolStripMenuItem _removeItem;
 
     public event Action<int, Point>? MovedCenter;
@@ -53,11 +55,19 @@ public sealed class EmitterTurretForm : Form
         RebuildFont();
 
         _menu = new ContextMenuStrip { ShowImageMargin = false };
-        _menu.Items.Add("立即发射", null, (_, _) => ClickedBurst?.Invoke(EmitterId));
-        _menu.Items.Add("重置角度", null, (_, _) => ResetAngleRequested?.Invoke(EmitterId));
+        _burstItem = new ToolStripMenuItem(Loc.T("立即发射", "Fire Burst"), null, (_, _) => ClickedBurst?.Invoke(EmitterId));
+        _resetItem = new ToolStripMenuItem(Loc.T("重置角度", "Reset Angle"), null, (_, _) => ResetAngleRequested?.Invoke(EmitterId));
+        _removeItem = new ToolStripMenuItem(Loc.T("移除发射点", "Remove Emitter"), null, (_, _) => RemoveRequested?.Invoke(EmitterId));
+        _menu.Items.Add(_burstItem);
+        _menu.Items.Add(_resetItem);
         _menu.Items.Add(new ToolStripSeparator());
-        _removeItem = new ToolStripMenuItem("移除发射点", null, (_, _) => RemoveRequested?.Invoke(EmitterId));
         _menu.Items.Add(_removeItem);
+        _menu.Opening += (_, _) =>
+        {
+            _burstItem.Text = Loc.T("立即发射", "Fire Burst");
+            _resetItem.Text = Loc.T("重置角度", "Reset Angle");
+            _removeItem.Text = Loc.T("移除发射点", "Remove Emitter");
+        };
     }
 
     protected override bool ShowWithoutActivation => true;
