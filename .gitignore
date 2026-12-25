@@ -7,6 +7,9 @@ recordings/
 *.wav
 *.mp4
 *.png
+!docs/assets/*.png
+!docs/assets/*.jpg
+!docs/assets/*.gif
 
 # IDE & editor files
 .vs/
