@@ -1,6 +1,8 @@
 # Build outputs
 bin/
 obj/
+publish/
+dist/
 
 # User recordings & local outputs
 recordings/

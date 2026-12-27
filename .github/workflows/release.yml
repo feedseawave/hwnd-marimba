@@ -1,0 +1,100 @@
+name: Release Single-File EXE
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag name (e.g. v1.0.0)'
+        required: true
+        default: 'v1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Resolve release tag & version
+        id: meta
+        run: |
+          $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ inputs.tag }}".Trim() } else { "${{ github.ref_name }}".Trim() }
+          if ($tag -notmatch '^v\d+\.\d+\.\d+') {
+            throw "Tag '$tag' must start with v<major>.<minor>.<patch> (e.g. v1.0.0)"
+          }
+          $ver = ($tag -replace '^v', '') -replace '-.*$', ''
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "version=$ver" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Host "Release tag=$tag, version=$ver"
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Publish self-contained single-file win-x64 executable
+        run: |
+          dotnet publish HwndMarimba.csproj -c Release -r win-x64 --self-contained true `
+            -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:EnableCompressionInSingleFile=true `
+            -p:Version=${{ steps.meta.outputs.version }} `
+            -p:DebugType=none -p:DebugSymbols=false `
+            --nologo -o publish/win-x64
+
+          $exe = "publish/win-x64/HwndMarimba.exe"
+          if (-not (Test-Path $exe)) { throw "Published binary missing: $exe" }
+
+          $out = & $exe --selftest | Out-String
+          Write-Host $out
+          if ($LASTEXITCODE -ne 0) { throw "Published single-file self-test failed (rc=$LASTEXITCODE)" }
+
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          $artifact = "dist/HwndMarimba-win-x64.exe"
+          Copy-Item $exe $artifact -Force
+
+          $hash = (Get-FileHash $artifact -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  HwndMarimba-win-x64.exe" | Set-Content -Path "dist/SHA256SUMS.txt" -Encoding ascii
+          Get-ChildItem dist | Select-Object Name, Length | Format-Table -AutoSize
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "${{ steps.meta.outputs.tag }}"
+          $notesLines = @(
+            "## HWND-Marimba $tag (Windows 11 x64 Standalone)",
+            "",
+            '- **Zero dependencies**: Self-contained single-file `HwndMarimba-win-x64.exe` — no .NET 10 SDK or runtime install required. Download and double-click to play!',
+            '- **免安装开箱即用**：单文件自包含 `HwndMarimba-win-x64.exe`，无需安装 .NET 10 SDK 或运行时，下载双击即可运行。',
+            '- **Bilingual UI**: Automatically adapts to Windows display language (English / 简体中文), switchable anytime via the system tray menu.',
+            '- **SHA-256 checksum**: Verified in `SHA256SUMS.txt`.'
+          )
+          $notesLines -join "`n" | Set-Content -Path "dist/release-notes.md" -Encoding utf8
+
+          $exists = $false
+          try {
+            gh release view $tag --repo "${{ github.repository }}" *> $null
+            if ($LASTEXITCODE -eq 0) { $exists = $true }
+          } catch { $exists = $false }
+
+          if ($exists) {
+            gh release upload $tag dist/HwndMarimba-win-x64.exe dist/SHA256SUMS.txt --clobber --repo "${{ github.repository }}"
+          } else {
+            gh release create $tag dist/HwndMarimba-win-x64.exe dist/SHA256SUMS.txt `
+              --title "HWND-Marimba $tag" `
+              --notes-file dist/release-notes.md `
+              --generate-notes `
+              --target "${{ github.sha }}" `
+              --repo "${{ github.repository }}"
+          }

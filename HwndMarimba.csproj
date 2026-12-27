@@ -24,7 +24,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Content Include="app.ico" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="app.ico" LogicalName="HwndMarimba.app.ico" />
   </ItemGroup>
 
 </Project>

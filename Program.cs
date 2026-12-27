@@ -431,6 +431,56 @@ internal static class Program
         }
         checks["localization_bilingual_complete"] = locOk;
 
+        // 7. Concurrent MarimbaSynth Dispose + WavRecorder race stress test & embedded single-file icon check
+        bool disposeRaceOk = true;
+        for (int iter = 0; iter < 12 && disposeRaceOk; iter++)
+        {
+            string raceWav = Path.Combine(Path.GetTempPath(), $"hwnd_marimba_race_{Guid.NewGuid():N}.wav");
+            try
+            {
+                var raceSynth = new MarimbaSynth(offlineMode: true);
+                raceSynth.StartRecording(raceWav);
+                using var started = new ManualResetEventSlim(false);
+                var renderTask = Task.Run(() =>
+                {
+                    short[] tmp = new short[512 * MarimbaSynth.Channels];
+                    started.Set();
+                    for (int k = 0; k < 40; k++)
+                    {
+                        raceSynth.TriggerNote(IntPtr.Zero, TimbreKind.WoodenMarimba, 440.0 + k * 5, 0.7f, 0.5f);
+                        raceSynth.RenderStereoPcm16(tmp, 512);
+                    }
+                });
+                started.Wait(1000);
+                Thread.Sleep(iter % 4);
+                raceSynth.Dispose();
+                raceSynth.Dispose(); // Idempotent double-dispose must never throw
+                if (raceSynth.StartRecording(raceWav))
+                    disposeRaceOk = false; // Must reject recording after Dispose
+                renderTask.Wait(2000);
+            }
+            catch
+            {
+                disposeRaceOk = false;
+            }
+            finally
+            {
+                if (File.Exists(raceWav)) { try { File.Delete(raceWav); } catch { } }
+            }
+        }
+        checks["synth_dispose_concurrent_safe"] = disposeRaceOk;
+
+        bool embeddedIconOk = false;
+        using (Stream? iconStream = typeof(Program).Assembly.GetManifestResourceStream("HwndMarimba.app.ico"))
+        {
+            if (iconStream != null && iconStream.Length > 1000)
+            {
+                using var ico = new Icon(iconStream);
+                embeddedIconOk = ico.Width >= 16 && ico.Height >= 16;
+            }
+        }
+        checks["embedded_icon_resource"] = embeddedIconOk;
+
         bool passed = checks.Values.All(v => v);
         var report = new
         {

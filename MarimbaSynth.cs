@@ -72,10 +72,12 @@ public sealed unsafe class MarimbaSynth : IDisposable
     private sealed class WavRecorder : IDisposable
     {
         private readonly string _path;
+        private readonly object _enqueueLock = new();
         private readonly BlockingCollection<byte[]> _queue = new(boundedCapacity: 256);
         private readonly Thread _writerThread;
         private long _dataBytes;
-        private volatile bool _stopped;
+        private bool _stopped;
+        private bool _disposed;
         private long _startTick;
 
         public string FilePath => _path;
@@ -100,11 +102,17 @@ public sealed unsafe class MarimbaSynth : IDisposable
 
         public void Enqueue(ReadOnlySpan<short> pcmInterleaved, int frameCount)
         {
-            if (_stopped || frameCount <= 0) return;
+            if (frameCount <= 0) return;
             int byteCount = frameCount * Channels * sizeof(short);
             byte[] chunk = new byte[byteCount];
             MemoryMarshal.AsBytes(pcmInterleaved[..(frameCount * Channels)]).CopyTo(chunk);
-            _queue.TryAdd(chunk); // Drop rather than block the real-time audio thread
+
+            // Serialize TryAdd against StopAndFinish/CompleteAdding so the audio thread never hits InvalidOperationException/ObjectDisposedException
+            lock (_enqueueLock)
+            {
+                if (_stopped || _disposed) return;
+                _queue.TryAdd(chunk); // Drop rather than block the real-time audio thread
+            }
         }
 
         private void WriteLoop()
@@ -148,19 +156,30 @@ public sealed unsafe class MarimbaSynth : IDisposable
 
         public string StopAndFinish()
         {
-            if (!_stopped)
+            bool shouldJoin = false;
+            lock (_enqueueLock)
             {
-                _stopped = true;
-                _queue.CompleteAdding();
-                _writerThread.Join(1500);
+                if (!_stopped)
+                {
+                    _stopped = true;
+                    _queue.CompleteAdding();
+                    shouldJoin = true;
+                }
             }
+            if (shouldJoin)
+                _writerThread.Join(2000);
             return _path;
         }
 
         public void Dispose()
         {
             StopAndFinish();
-            _queue.Dispose();
+            lock (_enqueueLock)
+            {
+                if (_disposed) return;
+                _disposed = true;
+                _queue.Dispose();
+            }
         }
     }
 
@@ -189,11 +208,13 @@ public sealed unsafe class MarimbaSynth : IDisposable
     private int _cIdxL1, _cIdxR1, _cIdxL2, _cIdxR2, _cIdxL3, _cIdxR3, _cIdxL4, _cIdxR4, _apIdxL, _apIdxR;
     private float _combStoreL1, _combStoreR1, _combStoreL2, _combStoreR2, _combStoreL3, _combStoreR3, _combStoreL4, _combStoreR4;
 
+    private readonly object _waveIoLock = new();
     private IntPtr _hWaveOut = IntPtr.Zero;
     private AutoResetEvent? _waveEvent;
     private WaveBuffer[]? _waveBuffers;
     private Thread? _audioThread;
-    private volatile bool _running;
+    private int _disposed;
+    private bool _running;
     private volatile bool _muted;
     private volatile bool _timerPeriodSet;
     private volatile float _masterVolume = 0.82f;
@@ -271,9 +292,10 @@ public sealed unsafe class MarimbaSynth : IDisposable
 
     public bool StartRecording(string outputPath)
     {
+        if (Volatile.Read(ref _disposed) != 0) return false;
         lock (_voiceLock)
         {
-            if (_recorder != null) return false;
+            if (Volatile.Read(ref _disposed) != 0 || _recorder != null) return false;
             try
             {
                 _recorder = new WavRecorder(outputPath);
@@ -356,7 +378,7 @@ public sealed unsafe class MarimbaSynth : IDisposable
             _waveBuffers[i] = wb;
         }
 
-        _running = true;
+        Volatile.Write(ref _running, true);
         _audioThread = new Thread(AudioFeedLoop)
         {
             Name = "HwndMarimba.WaveOutEngine",
@@ -368,17 +390,22 @@ public sealed unsafe class MarimbaSynth : IDisposable
 
     private void AudioFeedLoop()
     {
-        if (_waveBuffers == null || _hWaveOut == IntPtr.Zero || _waveEvent == null)
+        WaveBuffer[]? buffers = _waveBuffers;
+        AutoResetEvent? waveEvent = _waveEvent;
+        if (buffers == null || waveEvent == null)
             return;
 
         int hdrSize = Marshal.SizeOf<NativeMethods.WAVEHDR>();
 
-        while (_running)
+        while (Volatile.Read(ref _running))
         {
             bool wroteAny = false;
-            for (int i = 0; i < _waveBuffers.Length; i++)
+            for (int i = 0; i < buffers.Length; i++)
             {
-                WaveBuffer wb = _waveBuffers[i];
+                if (!Volatile.Read(ref _running))
+                    return;
+
+                WaveBuffer wb = buffers[i];
                 if (!wb.Prepared)
                     continue;
 
@@ -387,15 +414,26 @@ public sealed unsafe class MarimbaSynth : IDisposable
                 if ((flags & NativeMethods.WHDR_DONE) != 0)
                 {
                     RenderStereoPcm16(wb.Samples, BufferFrames);
-                    if (_running)
+                    lock (_waveIoLock)
+                    {
+                        if (!Volatile.Read(ref _running) || _hWaveOut == IntPtr.Zero)
+                            return;
                         NativeMethods.waveOutWrite(_hWaveOut, (IntPtr)hdrPtr, hdrSize);
+                    }
                     wroteAny = true;
                 }
             }
 
-            if (!wroteAny && _running)
+            if (!wroteAny && Volatile.Read(ref _running))
             {
-                _waveEvent.WaitOne(20);
+                try
+                {
+                    waveEvent.WaitOne(20);
+                }
+                catch (ObjectDisposedException)
+                {
+                    return;
+                }
             }
         }
     }
@@ -959,42 +997,90 @@ public sealed unsafe class MarimbaSynth : IDisposable
 
     public void Dispose()
     {
-        StopRecording();
-        _running = false;
-        _waveEvent?.Set();
+        // Idempotent atomic guard prevents double-dispose races and blocks new recordings
+        if (Interlocked.Exchange(ref _disposed, 1) != 0)
+            return;
 
-        if (_audioThread != null && _audioThread.IsAlive)
+        // 1. Signal the real-time audio loop to stop before touching WinMM handles or pinned buffers
+        Volatile.Write(ref _running, false);
+        AutoResetEvent? waveEvent = _waveEvent;
+        try { waveEvent?.Set(); } catch (ObjectDisposedException) { }
+
+        // 2. Wait for the audio thread to exit cleanly; if a driver stalls, waveOutReset unblocks it safely
+        bool audioExited = true;
+        Thread? audioThread = _audioThread;
+        if (audioThread != null && audioThread.IsAlive)
         {
-            _audioThread.Join(400);
-        }
-
-        if (_hWaveOut != IntPtr.Zero)
-        {
-            NativeMethods.waveOutReset(_hWaveOut);
-
-            if (_waveBuffers != null)
+            audioExited = audioThread.Join(500);
+            if (!audioExited)
             {
-                int hdrSize = Marshal.SizeOf<NativeMethods.WAVEHDR>();
-                foreach (WaveBuffer wb in _waveBuffers)
+                lock (_waveIoLock)
                 {
-                    if (wb.Prepared && wb.HeaderHandle.IsAllocated)
+                    if (_hWaveOut != IntPtr.Zero)
+                        NativeMethods.waveOutReset(_hWaveOut);
+                }
+                try { waveEvent?.Set(); } catch (ObjectDisposedException) { }
+                audioExited = audioThread.Join(1500);
+            }
+        }
+        _audioThread = null;
+
+        // 3. Flush and close any active WAV recorder safely (safe even if audio thread just finished its last Enqueue)
+        StopRecording();
+
+        // 4. Only unprepare buffers, free pinned GCHandles, close waveOut, and dispose the callback event
+        //    once the audio thread is confirmed dead — avoiding use-after-free in WinMM or AudioFeedLoop.
+        if (audioExited)
+        {
+            lock (_waveIoLock)
+            {
+                if (_hWaveOut != IntPtr.Zero)
+                {
+                    NativeMethods.waveOutReset(_hWaveOut);
+
+                    if (_waveBuffers != null)
                     {
-                        NativeMethods.waveOutUnprepareHeader(_hWaveOut, wb.HeaderHandle.AddrOfPinnedObject(), hdrSize);
-                        wb.Prepared = false;
+                        int hdrSize = Marshal.SizeOf<NativeMethods.WAVEHDR>();
+                        foreach (WaveBuffer wb in _waveBuffers)
+                        {
+                            bool canFree = true;
+                            if (wb.Prepared && wb.HeaderHandle.IsAllocated)
+                            {
+                                IntPtr hdrPtr = wb.HeaderHandle.AddrOfPinnedObject();
+                                int rc = NativeMethods.waveOutUnprepareHeader(_hWaveOut, hdrPtr, hdrSize);
+                                // Retry briefly if WinMM reports WAVERR_STILLPLAYING (33)
+                                for (int retry = 0; retry < 10 && rc == 33; retry++)
+                                {
+                                    Thread.Sleep(10);
+                                    NativeMethods.waveOutReset(_hWaveOut);
+                                    rc = NativeMethods.waveOutUnprepareHeader(_hWaveOut, hdrPtr, hdrSize);
+                                }
+                                if (rc == 0)
+                                    wb.Prepared = false;
+                                else
+                                    canFree = false;
+                            }
+
+                            if (canFree)
+                            {
+                                if (wb.HeaderHandle.IsAllocated)
+                                    wb.HeaderHandle.Free();
+                                if (wb.SamplesHandle.IsAllocated)
+                                    wb.SamplesHandle.Free();
+                            }
+                        }
+                        _waveBuffers = null;
                     }
-                    if (wb.HeaderHandle.IsAllocated)
-                        wb.HeaderHandle.Free();
-                    if (wb.SamplesHandle.IsAllocated)
-                        wb.SamplesHandle.Free();
+
+                    NativeMethods.waveOutClose(_hWaveOut);
+                    _hWaveOut = IntPtr.Zero;
                 }
             }
 
-            NativeMethods.waveOutClose(_hWaveOut);
-            _hWaveOut = IntPtr.Zero;
+            // Dispose the event handle ONLY after waveOutClose completes so WinMM cannot signal a closed handle
+            _waveEvent = null;
+            waveEvent?.Dispose();
         }
-
-        _waveEvent?.Dispose();
-        _waveEvent = null;
 
         if (_timerPeriodSet)
         {

@@ -12,8 +12,9 @@
 
 ![Windows 11](https://img.shields.io/badge/Platform-Windows%2011-0A84FF?style=flat-square&logo=windows11&logoColor=white)
 ![.NET 10](https://img.shields.io/badge/.NET-10.0%20Native-512BD4?style=flat-square&logo=dotnet&logoColor=white)
+![CI](https://img.shields.io/github/actions/workflow/status/feedseawave/hwnd-marimba/ci.yml?style=flat-square&label=CI)
+![Release](https://img.shields.io/github/v/release/feedseawave/hwnd-marimba?style=flat-square&color=E2A857)
 ![License: MIT](https://img.shields.io/badge/License-MIT-34C759?style=flat-square)
-![Audio: 44.1kHz PCM](https://img.shields.io/badge/Synth-44.1kHz%20Stereo%20PCM-E2A857?style=flat-square)
 
 <br />
 
@@ -34,6 +35,12 @@ A pure native **C# / .NET 10 + Win32** desktop audiovisual physics instrument â€
 | ![Control Center & Resonance](docs/assets/control-center.jpg) | ![Optical Light Strings](docs/assets/laser-prism.jpg) |
 
 ## Quick Start
+
+### Option 1: Download Standalone `.exe` (Recommended â€” No .NET SDK Required)
+
+Download **`HwndMarimba-win-x64.exe`** from the [Latest GitHub Release](https://github.com/feedseawave/hwnd-marimba/releases/latest) and double-click to launch directly on Windows 11 (self-contained single-file executable, zero dependencies).
+
+### Option 2: Build from Source
 
 - **Requirements**: Windows 11 + [.NET 10 SDK](https://dotnet.microsoft.com/download) (auto-builds the Release binary on first launch)
 - **Run**: Double-click [`run.cmd`](run.cmd), or run from PowerShell:

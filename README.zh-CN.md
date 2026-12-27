@@ -12,8 +12,9 @@
 
 ![Windows 11](https://img.shields.io/badge/Platform-Windows%2011-0A84FF?style=flat-square&logo=windows11&logoColor=white)
 ![.NET 10](https://img.shields.io/badge/.NET-10.0%20Native-512BD4?style=flat-square&logo=dotnet&logoColor=white)
+![CI](https://img.shields.io/github/actions/workflow/status/feedseawave/hwnd-marimba/ci.yml?style=flat-square&label=CI)
+![Release](https://img.shields.io/github/v/release/feedseawave/hwnd-marimba?style=flat-square&color=E2A857)
 ![License: MIT](https://img.shields.io/badge/License-MIT-34C759?style=flat-square)
-![Audio: 44.1kHz PCM](https://img.shields.io/badge/Synth-44.1kHz%20Stereo%20PCM-E2A857?style=flat-square)
 
 <br />
 
@@ -34,6 +35,12 @@
 | ![灵动控台与双窗共鸣](docs/assets/control-center.jpg) | ![光弦折射棱镜](docs/assets/laser-prism.jpg) |
 
 ## 快速开始
+
+### 方式一：直接下载单文件 `.exe`（推荐，无需安装 .NET SDK）
+
+前往 [GitHub Releases 最新版本](https://github.com/feedseawave/hwnd-marimba/releases/latest) 下载 **`HwndMarimba-win-x64.exe`**，在 Windows 11 上双击即可运行（自包含单文件可执行程序，零外部依赖）。
+
+### 方式二：从源码编译运行
 
 - **环境要求**：Windows 11 + [.NET 10 SDK](https://dotnet.microsoft.com/download)（首次运行自动编译 Release 可执行文件）
 - **启动方式**：克隆仓库后直接双击 [`run.cmd`](run.cmd)，或在终端执行：

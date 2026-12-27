@@ -723,9 +723,14 @@ public sealed class ControlCapsuleForm : Form
     {
         try
         {
+            using Stream? res = typeof(ControlCapsuleForm).Assembly.GetManifestResourceStream("HwndMarimba.app.ico");
+            if (res != null) return new Icon(res);
+
             string icoPath = Path.Combine(AppContext.BaseDirectory, "app.ico");
             if (File.Exists(icoPath)) return new Icon(icoPath);
-            return Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+
+            string? exePath = Environment.ProcessPath ?? Application.ExecutablePath;
+            return !string.IsNullOrEmpty(exePath) ? Icon.ExtractAssociatedIcon(exePath) : null;
         }
         catch { return null; }
     }
@@ -1173,9 +1178,23 @@ public sealed class ControlCapsuleForm : Form
             string baseDir = File.Exists(Path.Combine(Environment.CurrentDirectory, "run.cmd"))
                 ? Environment.CurrentDirectory
                 : AppContext.BaseDirectory;
-            string file = Path.Combine(baseDir, "recordings", $"marimba_{DateTime.Now:yyyyMMdd_HHmmss}.wav");
-            if (_synth.StartRecording(file)) ShowToast(Loc.T("正在录制 44.1kHz 立体声 WAV", "Recording 44.1 kHz stereo WAV"));
-            else ShowToast(Loc.T("无法启动录制", "Could not start recording"));
+            string stamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
+            string file = Path.Combine(baseDir, "recordings", $"marimba_{stamp}.wav");
+            if (!_synth.StartRecording(file))
+            {
+                // Fallback if single-file .exe sits in a read-only folder (e.g. Program Files)
+                string musicFallback = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.MyMusic),
+                    "HwndMarimba", "recordings", $"marimba_{stamp}.wav");
+                if (_synth.StartRecording(musicFallback))
+                    ShowToast(Loc.T("正在录制 44.1kHz 立体声 WAV", "Recording 44.1 kHz stereo WAV"));
+                else
+                    ShowToast(Loc.T("无法启动录制", "Could not start recording"));
+            }
+            else
+            {
+                ShowToast(Loc.T("正在录制 44.1kHz 立体声 WAV", "Recording 44.1 kHz stereo WAV"));
+            }
         }
         _dirtyCapsule = true;
     }
